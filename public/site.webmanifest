@@ -1,0 +1,32 @@
+{
+  "name": "Pillow UI",
+  "short_name": "Pillow UI",
+  "description": "Neumorphic React components lit by one light source.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e4ddf7",
+  "theme_color": "#e4ddf7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
