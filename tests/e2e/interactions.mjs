@@ -254,7 +254,7 @@ await withSite(async (browser, at) => {
 
   await run('theme math', async () => {
     const p = await fresh('/404');
-    for (const t of [...THEME_PRESETS, { name: 'mid', base: '#8f9bb0', accent: '#224488' }, { name: 'gray', base: '#eeeeee', accent: '#333333' }, { name: 'red', base: '#f3d9d9', accent: '#aa2222' }]) {
+    for (const t of [...THEME_PRESETS, { name: 'mid', base: '#8f9bb0', accent: '#224488' }, { name: 'gray', base: '#eeeeee', accent: '#333333' }, { name: 'faint', base: '#f0eef2', accent: '#5a5560' }, { name: 'faint and dark', base: '#2a292d', accent: '#c9c4d4' }, { name: 'red', base: '#f3d9d9', accent: '#aa2222' }]) {
       const theme = createTheme(t);
       const seen = await p.evaluate(({ vars, scheme }) => {
         const el = document.createElement('div');
