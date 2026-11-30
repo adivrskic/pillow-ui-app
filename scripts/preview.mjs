@@ -1,4 +1,5 @@
-// Serves build/client the way Netlify does: exact files, index.html in folders, redirects, 404.html and /mcp.
+// Serves build/client the way Netlify does: exact files, page.html at /page, redirects (also from a folder to its
+// address with a slash), 404.html and /mcp.
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
@@ -22,7 +23,9 @@ export const server = createServer(async (req, res) => {
   const moved = redirects.find(([from]) => from === path);
   if (moved) return res.writeHead(301, { location: moved[1] }).end();
   const base = normalize(join(root, path));
-  const file = [base, join(base, 'index.html'), `${base}.html`].find((f) => f.startsWith(root) && existsSync(f) && statSync(f).isFile());
+  const isFile = (f) => f.startsWith(root) && existsSync(f) && statSync(f).isFile();
+  const file = [base, `${base}.html`, join(base, 'index.html')].find(isFile);
+  if (file === join(base, 'index.html') && !path.endsWith('/')) return res.writeHead(301, { location: `${path}/` }).end();
   res.writeHead(file ? 200 : 404, { 'content-type': types[extname(file ?? '.html')] ?? 'application/octet-stream' });
   createReadStream(file ?? join(root, '404.html')).pipe(res);
 });

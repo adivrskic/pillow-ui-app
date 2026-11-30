@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
 
 const types: Record<string, string> = { txt: 'text/plain', md: 'text/markdown', json: 'application/json', xml: 'application/xml' };
@@ -41,7 +41,13 @@ export async function writeSiteFiles(out: string) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, body);
   }
-  const missing = join(out, '404/index.html');
-  if (existsSync(missing)) writeFileSync(join(out, '404.html'), readFileSync(missing));
-  console.log(`${Object.keys(files).length} site files written`);
+  // Hosts answer /docs with a redirect to /docs/ when the page is docs/index.html, and the addresses in the sitemap
+  // would all be redirects. A page called docs.html answers at /docs itself.
+  const pages = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => basename(f) === 'index.html' && dirname(f) !== '.');
+  for (const page of pages) renameSync(join(out, page), join(out, `${dirname(page)}.html`));
+  for (const folder of pages.map((p) => join(out, dirname(p))).sort((a, b) => b.length - a.length)) {
+    if (existsSync(folder) && readdirSync(folder).length === 0) rmSync(folder, { recursive: true });
+  }
+  rmSync(join(out, '__spa-fallback.html'), { force: true });
+  console.log(`${pages.length + 1} pages and ${Object.keys(files).length} site files written`);
 }

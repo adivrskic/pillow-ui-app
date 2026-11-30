@@ -1,7 +1,7 @@
 // Checks the built site the way a visitor, a crawler and an assistant would meet it. Run `npm run build` first.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, sep } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -10,11 +10,14 @@ assert.ok(existsSync(root), 'Build the site before testing it.');
 const { server } = await import('../scripts/preview.mjs');
 let origin;
 before(() => new Promise((done) => server.listen(0, '127.0.0.1', () => ((origin = `http://127.0.0.1:${server.address().port}`), done()))));
-after(() => server.close());
+after(() => {
+  server.close();
+  server.closeAllConnections();
+});
 
 const html = readdirSync(root, { recursive: true })
-  .filter((f) => f.endsWith('index.html'))
-  .map((f) => ({ path: `/${relative('.', f).split(sep).slice(0, -1).join('/')}`, body: readFileSync(join(root, f), 'utf8') }));
+  .filter((f) => f.endsWith('.html'))
+  .map((f) => ({ path: f === 'index.html' ? '/' : `/${f.split(sep).join('/').slice(0, -'.html'.length)}`, body: readFileSync(join(root, f), 'utf8') }));
 const pages = html.filter((p) => p.path !== '/404');
 const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
 const one = (body, pattern) => [...body.matchAll(pattern)].map((m) => m[1]);
@@ -101,6 +104,10 @@ test('old addresses move to the new ones', async () => {
     const r = await fetch(origin + from, { redirect: 'manual' });
     assert.deepEqual([r.status, r.headers.get('location')], [301, to]);
   }
+});
+
+test('every address in the sitemap answers by itself, without a redirect', async () => {
+  for (const { path } of pages) assert.equal((await fetch(origin + path, { redirect: 'manual' })).status, 200, path);
 });
 
 test('a missing page says so, with the right status and out of the index', async () => {
